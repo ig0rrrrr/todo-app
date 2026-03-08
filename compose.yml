@@ -41,9 +41,11 @@ services:
     image: traefik:v2.11
     command: --providers.docker
     ports:
-      - 80:80
+      - 192.168.68.100:80:80
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - app-network
 
   ###################################################
   # Service: backend
@@ -82,8 +84,11 @@ services:
         - path: ./backend/package.json
           action: rebuild
     labels:
-      traefik.http.routers.backend.rule: Host(`localhost`) && PathPrefix(`/api`)
+      traefik.http.routers.backend.rule: PathPrefix(`/api`)
+      traefik.http.routers.backend.priority: 100
       traefik.http.services.backend.loadbalancer.server.port: 3000
+    networks:
+      - app-network
 
   ###################################################
   # Service: client
@@ -112,8 +117,11 @@ services:
         - path: ./client/package.json
           action: rebuild
     labels:
-      traefik.http.routers.client.rule: Host(`localhost`)
+      traefik.http.routers.client.rule: PathPrefix(`/`)
+      traefik.http.routers.client.priority: 1
       traefik.http.services.client.loadbalancer.server.port: 5173
+    networks:
+      - app-network
 
 
   ###################################################
@@ -139,6 +147,8 @@ services:
     environment: 
       MYSQL_ROOT_PASSWORD: secret
       MYSQL_DATABASE: todos
+    networks:
+      - app-network
 
   ###################################################
   # Service: phpmyadmin
@@ -164,6 +174,8 @@ services:
     labels:
       traefik.http.routers.phpmyadmin.rule: Host(`db.localhost`)
       traefik.http.services.phpmyadmin.loadbalancer.server.port: 80
+    networks:
+      - app-network
 
 ###################################################
 # Volumes
@@ -174,3 +186,13 @@ services:
 ###################################################
 volumes:
   todo-mysql-data:
+
+###################################################
+# Networks
+#
+# Define a custom bridge network to ensure all services can communicate with
+# each other, especially for Traefik to reach the backend service properly.
+###################################################
+networks:
+  app-network:
+    driver: bridge

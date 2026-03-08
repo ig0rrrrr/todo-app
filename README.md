@@ -32,6 +32,11 @@ commands:
 git clone https://github.com/docker/getting-started-todo-app
 cd getting-started-todo-app
 docker compose up -d
+
+docker compose up --watch 
+
+(To watch on source code changes)
+
 ```
 
 You'll see several container images get downloaded from Docker Hub and, after a
@@ -54,3 +59,16 @@ When you're done, simply remove the containers by running the following command:
 ```
 docker compose down
 ```
+
+
+
+
+Backup erstellen:
+
+docker run --rm -v todo-app_todo-mysql-data:/data -v C:\Data\Backups:/backup alpine tar czf /backup/todo-mysql-backup.tar.gz -C /data .
+
+Backup einspielen: 
+
+docker compose down
+docker run --rm -v todo-app_todo-mysql-data:/data -v C:\Data\Backups:/backup alpine sh -c "rm -rf /data/* && tar xzf /backup/todo-mysql-backup.tar.gz -C /data"
+docker compose up -d

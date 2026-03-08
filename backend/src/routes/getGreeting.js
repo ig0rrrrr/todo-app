@@ -1,5 +1,4 @@
 const GREETINGS = [
-    "Hallo Julia",
     "Hallo Christian"
 ];
 

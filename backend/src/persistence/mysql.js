@@ -81,7 +81,7 @@ async function getItem(id) {
             acc(
                 rows.map((item) =>
                     Object.assign({}, item, {
-                        id: îtem.id,
+                        id: item.id,
                         name: item.name,
                         completed: item.completed === 1,
                     }),
